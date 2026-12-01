@@ -135,8 +135,17 @@ def sumOfSquares' (numbers : List Nat) : Nat :=
   **Exercise**: write a function which computes the product of all non-zero
   numbers in a list.
 -/
-def prodNonZero (numbers : List Nat) : Nat := sorry
 
+def prodNonZero (numbers : List Nat) : Nat :=
+  List.foldl (fun a b => a * b) 1 (List.filter (fun n => n != 0) numbers)
+
+def prodNonZeroRecursion (numbers : List Nat) : Nat :=
+  match numbers with
+  | [] => 1
+  | h :: t => if h = 0 then prodNonZeroRecursion t else h * prodNonZeroRecursion t
+
+#eval prodNonZero [2, 0, 3, 3]
+#eval prodNonZeroRecursion [2, 0, 3, 4]
 
 
 /-
@@ -254,14 +263,19 @@ def nthSum' (n : Nat) : Nat :=
   **Exercise**:
     Using pattern matching, define the `factorial` function, computing the factorial of a natural number.
 -/
-def factorial (n : Nat) : Nat := sorry
 
+def factorial (n : Nat) : Nat :=
+  match n with
+  | 0 => 1
+  | n + 1 => (n + 1) * factorial n
 /-
   We can also prove theorems in Lean. After defining `factorial`, uncomment the line
   below to check that Lean can prove `factorial 5 = 120` by computation.
 -/
 -- example : factorial 5 = 120 := rfl
 
+#eval factorial 3
+#eval factorial 5
 
 /-
   Another common type in a functional programming, builtin in Lean, is the `Option` type, which is parametric in a type.
@@ -295,16 +309,18 @@ def sub? (n m : Nat) : Option Nat := sorry
 -- sub? 2 7 = none
 
 
-
-
 /-
   **Exercise**:
     Define, without using the builtin `Nat.add` or `+`, the `myAdd` function below, adding two natural numbers.
 -/
 
 
-def myAdd (n m : Nat) : Nat := sorry
+def myAdd (n m : Nat) : Nat :=
+  match m with
+  | zero => n
+  | succ k => succ (myAdd n k)
 
+#eval myAdd 1 3
 
 /-
   As with `factorial`, uncomment the example below after defining `myAdd`.
@@ -352,12 +368,20 @@ def List.myMap {α β : Type} (f : α → β) (as : List α) : List β :=
   | h :: t => (f h) :: (List.myMap f t)
 
 /- **Exercise**: define by recursion the `sum` function which computes the sum of a list -/
-def List.mySum (xs : List Nat) : Nat := sorry
+def List.mySum (xs : List Nat) : Nat :=
+  match xs with
+  | [] => 0
+  | h :: t => h + List.mySum t
+
+#eval List.mySum [1, 2, 3]
 
 /- **Exercise**: define by recursion the `filter` function from before -/
-def List.myFilter {α : Type} (p : α → Bool) (xs : List α) : List α := sorry
+def List.myFilter {α : Type} (p : α → Bool) (xs : List α) : List α :=
+  match xs with
+  | [] => []
+  | h :: t => if p h then h :: List.myFilter p t else List.myFilter p t
 
-
+#eval List.myFilter (fun n => n > 2) [1, 3, 2, 5]
 
 /-
   Let's see a slightly more 'real-world' example of using `Option` combined with `List`.
@@ -573,6 +597,7 @@ def BTree.depth {α : Type} (tree : BTree α) : Nat := sorry
   prints the nodes (into a String) on new lines, displaying the tree structure
   by levels of indentation
 -/
+
 #eval someRandomTree -- ugly
 /-
   We want to print it as:
@@ -595,13 +620,21 @@ def BTree.depth {α : Type} (tree : BTree α) : Nat := sorry
   The only you need to know about it is that it allows you to call the function
   `toString` on an term of type `α`.
 -/
-def BTree.prettyPrint {α : Type} [ToString α] (indentLevel : Nat := 0) (tree : BTree α) : String := sorry
+
+def BTree.prettyPrint {α : Type} [ToString α] (indentLevel : Nat := 0) (tree : BTree α) : String :=
+  match tree with
+  | .empty => ""
+  | .node v l r =>
+    Nat.repeat (fun s => s ++ " ") indentLevel ""
+      ++ toString v ++ "\n"
+      ++ BTree.prettyPrint (indentLevel + 2) l
+      ++ BTree.prettyPrint (indentLevel + 2) r
 
 /- You won't see the proper output by just `#eval` (it will show `\n` characters instead of new lines)
    Test your function instead by uncommenting the lines below.
 -/
--- -- The famous `IO` monad, don't think about it, we just use it for properly printing the output
--- def runPrintBTree : IO Unit := do
---   IO.println someRandomTree.prettyPrint
+-- The famous `IO` monad, don't think about it, we just use it for properly printing the output
+def runPrintBTree : IO Unit := do
+  IO.println someRandomTree.prettyPrint
 
--- #eval runPrintBTree
+#eval runPrintBTree
