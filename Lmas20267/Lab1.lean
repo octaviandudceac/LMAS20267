@@ -175,7 +175,9 @@ def namesOfStudentsWhoPassed (students : List Student) : List String :=
     In Lean, you can always place an underscore where a term is expected,
     and the infoview will show you its expected type if you move the carret over it.
 -/
-def me : Student := sorry
+def me : Student := { name := "Octavian", group := 410, grade := 10 }
+
+#eval me
 
 /-
   We can access the fields of structure using dot notations,
@@ -303,11 +305,13 @@ end Hidden
 -/
 
 
-def sub? (n m : Nat) : Option Nat := sorry
+def sub? (n m : Nat) : Option Nat :=
+  if n ≥ m then some (n - m) else none
 
 -- sub? 5 3 = some 2
 -- sub? 2 7 = none
-
+#eval sub? 5 3
+#eval sub? 2 7
 
 /-
   **Exercise**:
@@ -584,12 +588,23 @@ def someRandomTree : BTree Nat :=
 /-
   **Exercise**: define a function that determines whether a binary tree contains a certain value in one of its nodes
 -/
-def BTree.contains {α : Type} (tree : BTree α) (value : α) : Bool := sorry
+def BTree.contains {α : Type} [BEq α] (tree : BTree α) (value : α) : Bool :=
+  match tree with
+  | .empty => false
+  | .node v l r => v == value || l.contains value || r.contains value
+
+#eval someRandomTree.contains 7
+#eval someRandomTree.contains 8
 
 /-
   **Exercise**: define a function that computes the depth of a binary tree
 -/
-def BTree.depth {α : Type} (tree : BTree α) : Nat := sorry
+def BTree.depth {α : Type} (tree : BTree α) : Nat :=
+  match tree with
+  | .empty => 0
+  | .node _ l r => 1 + max l.depth r.depth
+
+#eval someRandomTree.depth
 
 
 /-
